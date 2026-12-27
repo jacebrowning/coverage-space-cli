@@ -16,6 +16,11 @@ or to simply view the current report:
 $ coveragespace view
 ```
 
+The client reuses an existing HTML report. If none is found and coverage.py
+has recorded measurements, the client generates the report locally. The default
+paths are `.coverage` and `htmlcov/index.html`. To customize them, set
+`[run] data_file` and `[html] directory` in `.coveragerc`.
+
 ## Resetting Metrics
 
 If code coverage metrics have decreased, but you would like to silence the warning and reset metrics to the next received value:
