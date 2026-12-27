@@ -51,5 +51,9 @@ class Git(Plugin):
             url = config['remote "origin"']["url"]
         except KeyError:
             url = config['branch "main"']["remote"]
-        parts = url.replace(".git", "").split("/")
+
+        # In scp-style remotes, a colon separates the host from the path.
+        if "://" not in url and ":" in url.partition("/")[0]:
+            url = url.partition(":")[2]
+        parts = url.rstrip("/").removesuffix(".git").split("/")
         return "/".join(parts[-2:])
