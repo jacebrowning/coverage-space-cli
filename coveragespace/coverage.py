@@ -4,6 +4,7 @@ import os
 import time
 import webbrowser
 from abc import ABC, abstractmethod
+from typing import cast
 
 import coverage
 import log
@@ -57,7 +58,7 @@ def get_coverage(cwd=None, *, always=False) -> float:
 
 
 def get_report(cwd=None):
-    """Get the full path to the coverage report.."""
+    """Find the coverage report or build it from collected data."""
     cwd = cwd or os.getcwd()
 
     plugin = _find_plugin(cwd, allow_missing=True)
@@ -131,5 +132,29 @@ class CoveragePy(BasePlugin):
                 log.info("Found coverage report: %s", path)
                 return path
 
-        log.info("No coverage report found: %s", cwd)
-        return None
+        # Resolve coverage.py's configuration and relative paths in the project.
+        previous = os.getcwd()
+        try:
+            os.chdir(cwd)
+            cov = coverage.Coverage()
+            directory = cast(str, cov.get_option("html:directory"))
+            path = os.path.abspath(os.path.join(directory, "index.html"))
+            if os.path.isfile(path):
+                return path
+
+            # Older versions of coverage.py can create an empty file on load.
+            data_file = cast(str, cov.get_option("run:data_file"))
+            if not os.path.isfile(data_file) or not os.path.getsize(data_file):
+                return None
+
+            cov.load()
+            if not cov.get_data().measured_files():
+                return None
+
+            cov.html_report()
+            return path if os.path.isfile(path) else None
+        except (coverage.CoverageException, OSError, ImportError) as exc:
+            log.info("Unable to generate coverage report: %s", exc)
+            return None
+        finally:
+            os.chdir(previous)
