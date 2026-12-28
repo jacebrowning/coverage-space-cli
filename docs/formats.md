@@ -14,6 +14,10 @@ It currently supports the following coverage formats:
 
 - [coverage.py](https://coverage.readthedocs.org/)
 
+For coverage.py projects, the client searches recursively for HTML reports.
+At each location it checks `htmlcov/index.html`, `cover/index.html`, and
+`coverage/index.html` in that order.
+
 ## Additional Formats
 
 Adding support for additional repository and coverage formats is greatly appreciated! Please follow the [contributor instructions](https://github.com/jacebrowning/coverage-space-cli/blob/main/CONTRIBUTING.md) to test your proposed changes.
