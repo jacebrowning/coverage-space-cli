@@ -6,7 +6,7 @@ from unittest.mock import Mock, patch
 
 import pytest
 
-from ..coverage import _launched_recently, cache, get_coverage
+from ..coverage import _launched_recently, cache, get_coverage, get_report
 
 
 class MockCoverage(Mock):
@@ -59,6 +59,32 @@ def describe_get_coverage():
     @patch("coverage.Coverage", MockCoverage)
     def it_supports_coveragepy_with_custom_location(expect, coveragepy_data_custom):
         expect(get_coverage()) == 42.5
+
+
+def describe_get_report():
+    @pytest.mark.parametrize("directory", ["htmlcov", "cover", "coverage"])
+    def it_finds_nested_reports(expect, tmp_path, directory):
+        (tmp_path / ".coverage").touch()
+        report = tmp_path / "build" / directory / "index.html"
+        report.parent.mkdir(parents=True)
+        report.touch()
+
+        expect(get_report(tmp_path)) == str(report)
+
+    def it_prefers_htmlcov_in_the_same_directory(expect, tmp_path):
+        (tmp_path / ".coveragerc").touch()
+        for directory in ("cover", "coverage", "htmlcov"):
+            (tmp_path / directory).mkdir()
+            (tmp_path / directory / "index.html").touch()
+
+        expect(get_report(tmp_path)) == str(tmp_path / "htmlcov" / "index.html")
+
+    def it_ignores_unrelated_html(expect, tmp_path):
+        (tmp_path / ".coverage").touch()
+        (tmp_path / "index.html").touch()
+        (tmp_path / "cover").mkdir()
+
+        expect(get_report(tmp_path)) == None
 
 
 def describe_launched_recently():
