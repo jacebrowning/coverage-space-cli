@@ -22,6 +22,7 @@ from shutil import get_terminal_size
 
 import colorama
 import log
+import requests
 from docopt import docopt
 
 from . import VERSION, api, coverage, environments, repository
@@ -69,11 +70,15 @@ def call(
     hardfail: bool = False,
 ):
     """Call the API and display errors."""
-    if reset:
-        response = api.delete(slug)
-    else:
-        data = {metric: value or coverage.get_coverage(always=launch)}
-        response = api.put(slug, data)
+    try:
+        if reset:
+            response = api.delete(slug)
+        else:
+            data = {metric: value or coverage.get_coverage(always=launch)}
+            response = api.put(slug, data)
+    except requests.exceptions.RequestException as exc:
+        log.error("Unable to reach The Coverage Space: %s", exc)
+        return False
 
     if response.status_code == 200:
         if verbose or launch:
