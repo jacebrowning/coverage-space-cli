@@ -1,5 +1,9 @@
 # Revision History
 
+## 6.3 (beta)
+
+- Added handling for network connectivity errors.
+
 ## 6.2 (2026-03-14)
 
 - Added handling for duplicates in the Git config.

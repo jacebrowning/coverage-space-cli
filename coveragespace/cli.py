@@ -22,6 +22,7 @@ from shutil import get_terminal_size
 
 import colorama
 import log
+import requests
 from docopt import docopt
 
 from . import VERSION, api, coverage, environments, repository
@@ -69,11 +70,20 @@ def call(
     hardfail: bool = False,
 ):
     """Call the API and display errors."""
-    if reset:
-        response = api.delete(slug)
-    else:
-        data = {metric: value or coverage.get_coverage(always=launch)}
-        response = api.put(slug, data)
+    try:
+        if reset:
+            response = api.delete(slug)
+        else:
+            data = {metric: value or coverage.get_coverage(always=launch)}
+            response = api.put(slug, data)
+    except (requests.exceptions.ConnectionError, requests.exceptions.Timeout) as exc:
+        log.debug("Connection failed: %s", exc)
+        display(
+            "coverage unknown",
+            {"error": "Unable to connect to The Coverage Space."},
+            colorama.Fore.RED,
+        )
+        return False
 
     if response.status_code == 200:
         if verbose or launch:
