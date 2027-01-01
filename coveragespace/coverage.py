@@ -125,11 +125,11 @@ class CoveragePy(BasePlugin):
 
     def get_report(self, cwd):
         for root, _, _ in os.walk(cwd):
-            path = os.path.join(root, "htmlcov", "index.html")
-
-            if os.path.isfile(path):
-                log.info("Found coverage report: %s", path)
-                return path
+            for directory in ("htmlcov", "cover", "coverage"):
+                path = os.path.join(root, directory, "index.html")
+                if os.path.isfile(path):
+                    log.info("Found coverage report: %s", path)
+                    return path
 
         log.info("No coverage report found: %s", cwd)
         return None
